@@ -17,7 +17,10 @@ export default function CAHRoundResult({ result, myId, isHost, hostName, pointsT
                     <p className="black-card__text" style={{ fontSize: 16 }}>{result.blackCard?.text}</p>
                 </div>
                 {(result.winningCards || []).map((c, i) => (
-                    <div key={i} className="combo__white">{c.text}</div>
+                    <div key={i} className={`combo__white ${c.blank ? "combo__white--blank" : ""}`}>
+                        {c.blank && <span className="blank-tag blank-tag--block">✎ Carta en blanco</span>}
+                        {c.text}
+                    </div>
                 ))}
             </div>
             </div>

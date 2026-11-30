@@ -3,6 +3,10 @@ import { BackIcon, NextIcon, CheckIcon } from '../../ui'
 
 const VIEW_KEY = "lounge_handView"
 
+// Carta en blanco: misma constante que BLANK_CARD_ID en server/games/cah/constants.js
+const BLANK_ID = "BLANK"
+const BLANK_MAX = 90
+
 function readView() {
     try { return localStorage.getItem(VIEW_KEY) === "fan" ? "fan" : "list" } catch { return "list" }
 }
@@ -10,14 +14,55 @@ function saveView(v) {
     try { localStorage.setItem(VIEW_KEY, v) } catch { /* sin almacenamiento: solo dura esta sesión */ }
 }
 
+// Carta en blanco: el jugador escribe lo que quiera. Siempre está en la mano
+// (es la undécima), no se gasta al jugarla y no se puede descartar.
+function BlankCard({ className = "", selected, discardMode, mark, text, onText, onToggle }) {
+    return (
+        <div className={`white-card blank-card ${selected ? "is-selected" : ""} ${discardMode ? "is-locked" : ""} ${className}`}>
+            <button
+                type="button"
+                className="blank-card__toggle"
+                aria-pressed={selected}
+                disabled={discardMode}
+                onClick={onToggle}
+            >
+                <span className="blank-card__label">
+                    {discardMode
+                        ? "Carta en blanco · no se descarta"
+                        : selected ? "Carta en blanco" : "Carta en blanco · toca para escribir"}
+                </span>
+                {mark}
+            </button>
+            {selected && !discardMode && (
+                <>
+                    <textarea
+                        className="blank-card__input"
+                        aria-label="Texto de tu carta en blanco"
+                        value={text}
+                        maxLength={BLANK_MAX}
+                        rows={3}
+                        autoFocus
+                        onChange={(e) => onText(e.target.value)}
+                    />
+                    <span className="blank-card__count">{text.length}/{BLANK_MAX}</span>
+                </>
+            )}
+        </div>
+    )
+}
+
 // Mano del jugador con dos vistas:
-//  - Lista: todas las cartas en columna, para verlas de un vistazo.
+//  - Lista: todas las cartas en cuadrícula, para verlas de un vistazo.
 //  - Abanico: carrusel recto, una carta grande en el centro y las vecinas a los lados.
 // Se recuerda la vista elegida en el navegador.
 export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard }) {
     const cards = hand || []
+    // Las 10 del mazo + la carta en blanco al final
+    const allCards = [...cards, { id: BLANK_ID, blank: true }]
+
     const [view, setView] = useState(readView)
     const [selected, setSelected] = useState([])
+    const [blankText, setBlankText] = useState("")
     const [discardMode, setDiscardMode] = useState(false)
     const [discardSelected, setDiscardSelected] = useState([])
     const [index, setIndex] = useState(0)
@@ -28,13 +73,17 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
     useEffect(() => () => clearTimeout(leaveTimer.current), [])
     const touchX = useRef(null)
 
+    // La carta en blanco no cuenta para el descarte
     const maxDiscardable = Math.max(0, cards.length - pick)
-    const safeIndex = cards.length ? Math.min(index, cards.length - 1) : 0
+    const safeIndex = Math.min(index, allCards.length - 1)
+    const blankSelected = selected.includes(BLANK_ID)
+    const canPlay = selected.length === pick && (!blankSelected || blankText.trim().length > 0)
 
     const changeView = (v) => { setView(v); saveView(v) }
 
     const toggleCard = (cardId) => {
         if (discardMode) {
+            if (cardId === BLANK_ID) return
             setDiscardSelected(prev => {
                 if (prev.includes(cardId)) return prev.filter(id => id !== cardId)
                 if (prev.length >= maxDiscardable) return prev
@@ -51,9 +100,8 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
     }
 
     const go = (delta) => {
-        if (!cards.length) return
         setDirection(delta > 0 ? "from-right" : "from-left")
-        setIndex((safeIndex + delta + cards.length) % cards.length)
+        setIndex((safeIndex + delta + allCards.length) % allCards.length)
     }
 
     const startDiscard = () => { setSelected([]); setDiscardSelected([]); setDiscardMode(true) }
@@ -73,10 +121,11 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
     }
 
     const playCards = () => {
-        if (selected.length !== pick || leaving) return
+        if (!canPlay || leaving) return
         const ids = selected
+        const text = blankSelected ? blankText.trim() : undefined
         setLeaving("play")
-        leaveTimer.current = setTimeout(() => onSubmit(ids), 420)
+        leaveTimer.current = setTimeout(() => onSubmit(ids, text), 420)
     }
 
     const isMarked = (id) => discardMode ? discardSelected.includes(id) : selected.includes(id)
@@ -94,9 +143,26 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
         return <span className="card-check" aria-hidden="true">{order(id) || <CheckIcon size={14} />}</span>
     }
 
-    const center = cards[safeIndex]
-    const left = cards.length > 1 ? cards[(safeIndex - 1 + cards.length) % cards.length] : null
-    const right = cards.length > 2 ? cards[(safeIndex + 1) % cards.length] : null
+    const renderBlank = (extraClass = "") => (
+        <BlankCard
+            key={BLANK_ID}
+            className={`${extraClass} ${leaving === "play" && blankSelected ? "is-flying" : ""}`}
+            selected={blankSelected}
+            discardMode={discardMode}
+            mark={renderMark(BLANK_ID)}
+            text={blankText}
+            onText={setBlankText}
+            onToggle={() => toggleCard(BLANK_ID)}
+        />
+    )
+
+    const center = allCards[safeIndex]
+    const left = allCards[(safeIndex - 1 + allCards.length) % allCards.length]
+    const right = allCards.length > 2 ? allCards[(safeIndex + 1) % allCards.length] : null
+    const sideText = (c) => c.blank ? "Carta en blanco" : c.text
+
+    let playLabel = pick > 1 ? `Jugar cartas (${selected.length}/${pick})` : "Jugar carta"
+    if (selected.length === pick && blankSelected && !blankText.trim()) playLabel = "Escribe tu carta en blanco"
 
     return (
         <>
@@ -104,7 +170,7 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
                 <h2 className="section-title">
                     {discardMode
                         ? <>Descartar <span>· {discardSelected.length} de {maxDiscardable}</span></>
-                        : <>Tu mano <span>· {cards.length}{pick > 1 ? ` · elige ${pick} (${selected.length}/${pick})` : ""}</span></>}
+                        : <>Tu mano <span>· {allCards.length}{pick > 1 ? ` · elige ${pick} (${selected.length}/${pick})` : ""}</span></>}
                 </h2>
                 <div className="segmented" role="group" aria-label="Vista de la mano">
                     <button type="button" aria-pressed={view === "list"} onClick={() => changeView("list")}>Lista</button>
@@ -130,6 +196,7 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
                             {renderMark(card.id)}
                         </button>
                     ))}
+                    {renderBlank()}
                 </div>
             ) : (
                 <>
@@ -138,6 +205,8 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
                         onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
                         onTouchEnd={(e) => {
                             if (touchX.current === null) return
+                            // No cambiar de carta al deslizar dentro del texto de la carta en blanco
+                            if (e.target && e.target.tagName === "TEXTAREA") { touchX.current = null; return }
                             const dx = e.changedTouches[0].clientX - touchX.current
                             touchX.current = null
                             if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
@@ -145,15 +214,15 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
                     >
                         {left && (
                             <button type="button" className="carousel__side carousel__side--left" onClick={() => go(-1)} aria-label="Carta anterior">
-                                {left.text}
+                                {sideText(left)}
                             </button>
                         )}
                         {right && (
                             <button type="button" className="carousel__side carousel__side--right" onClick={() => go(1)} aria-label="Carta siguiente">
-                                {right.text}
+                                {sideText(right)}
                             </button>
                         )}
-                        {center && (
+                        {center && (center.blank ? renderBlank(`carousel__center ${direction}`) : (
                             <button
                                 key={center.id}
                                 type="button"
@@ -169,12 +238,12 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
                                     {renderMark(center.id)}
                                 </span>
                             </button>
-                        )}
+                        ))}
                     </div>
                     <div className="carousel__nav">
                         <button type="button" className="round-btn" onClick={() => go(-1)} aria-label="Carta anterior"><BackIcon /></button>
                         <span style={{ fontSize: 14, fontWeight: 700, minWidth: 56, textAlign: "center" }} aria-live="polite">
-                            {cards.length ? safeIndex + 1 : 0} / {cards.length}
+                            {safeIndex + 1} / {allCards.length}
                         </span>
                         <button type="button" className="round-btn" onClick={() => go(1)} aria-label="Carta siguiente"><NextIcon /></button>
                     </div>
@@ -197,10 +266,10 @@ export default function CAHHand({ hand, pick, hasDiscarded, onSubmit, onDiscard 
                         <button
                             type="button"
                             className="btn btn--primary"
-                            disabled={selected.length !== pick || !!leaving}
+                            disabled={!canPlay || !!leaving}
                             onClick={playCards}
                         >
-                            {pick > 1 ? `Jugar cartas (${selected.length}/${pick})` : "Jugar carta"}
+                            {playLabel}
                         </button>
                     </div>
                 )}

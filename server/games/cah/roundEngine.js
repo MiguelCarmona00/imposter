@@ -5,8 +5,44 @@ const {
   MIN_PLAYERS,
   DEFAULT_POINTS_TO_WIN,
   MIN_POINTS_TO_WIN,
-  MAX_POINTS_TO_WIN
+  MAX_POINTS_TO_WIN,
+  BLANK_CARD_ID,
+  BLANK_CARD_MAX_LENGTH
 } = require("./constants")
+
+// --- Carta en blanco ---------------------------------------------------------
+// No vive en state.hands: es una carta virtual (id BLANK_CARD_ID) que todo
+// jugador tiene disponible siempre. Lo que escribe se guarda por ronda en
+// state.blankTexts[socketId]. Así el reparto, el relleno de la mano y el
+// descarte (que solo trabajan con state.hands y el mazo) no cambian.
+
+// Limpia el texto escrito: sin caracteres de control, espacios normalizados y
+// longitud máxima. React ya escapa el HTML al pintarlo.
+function sanitizeBlankText(text) {
+  if (typeof text !== "string") return ""
+  return text
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, BLANK_CARD_MAX_LENGTH)
+}
+
+// Cartas (objetos {id, text}) de lo que ha jugado un jugador, en su orden.
+// La carta en blanco se resuelve con su texto y lleva blank: true.
+function resolveSubmittedCards(state, ownerId) {
+  return (state.submissions[ownerId] || []).map(id => {
+    if (id === BLANK_CARD_ID) {
+      const text = (state.blankTexts && state.blankTexts[ownerId]) || ""
+      return { id: BLANK_CARD_ID, text, blank: true }
+    }
+    return whiteCardsById.get(id)
+  }).filter(Boolean)
+}
+
+// Ids que vuelven al descarte del mazo: nunca la carta en blanco.
+function deckCardIds(cardIds) {
+  return cardIds.filter(id => id !== BLANK_CARD_ID)
+}
 
 function createInitialState() {
   return {
@@ -25,6 +61,11 @@ function createInitialState() {
     phase: null,
     submissions: {},
     submissionOwners: {},
+    blankTexts: {},
+    // Quienes se han ido (leftIds[socketId]): siguen en el marcador final
+    // pero no se muestran como jugadores. Si vuelven, entran de cero (decisión
+    // de Miguel: salir de la partida implica perder los puntos).
+    leftIds: {},
     discards: {},
     scores: {},
     lastRoundResult: null,
@@ -53,12 +94,16 @@ function applySettings(room, settings) {
   return { ok: true }
 }
 
+// `left: true` = ya no está en la partida (se fue o agotó su reconexión). Se
+// conserva en el marcador final, pero en partida no se muestra como jugador.
 function buildScoresPayload(state) {
+  const leftIds = state.leftIds || {}
   return Object.keys(state.scores)
     .map(userId => ({
       userId,
       name: state.playerNames[userId] || "?",
-      score: state.scores[userId]
+      score: state.scores[userId],
+      left: !!leftIds[userId]
     }))
     .sort((a, b) => b.score - a.score)
 }
@@ -102,6 +147,8 @@ function startGame(io, room) {
   state.playerNames = {}
   state.submissions = {}
   state.submissionOwners = {}
+  state.blankTexts = {}
+  state.leftIds = {}
   state.currentBlackCard = null
   state.czarOrder = deckManager.shuffle(room.users.map(u => u.id))
   state.czarPos = 0
@@ -132,6 +179,7 @@ function dealRound(io, room, notice) {
   state.phase = "submitting"
   state.submissions = {}
   state.submissionOwners = {}
+  state.blankTexts = {}
   state.discards = {}
 
   if (!state.currentBlackCard) {
@@ -165,7 +213,7 @@ function dealRound(io, room, notice) {
   })
 }
 
-function handleSubmitCards(io, room, socketId, cardIds) {
+function handleSubmitCards(io, room, socketId, cardIds, blankText) {
   const state = room.cah
   if (!state || state.phase !== "submitting") return
 
@@ -183,12 +231,22 @@ function handleSubmitCards(io, room, socketId, cardIds) {
   const uniqueIds = Array.isArray(cardIds) ? [...new Set(cardIds)] : []
   const requiredPick = state.currentBlackCard.pick
 
-  if (uniqueIds.length !== requiredPick || !uniqueIds.every(id => hand.includes(id))) {
+  if (uniqueIds.length !== requiredPick || !uniqueIds.every(id => id === BLANK_CARD_ID || hand.includes(id))) {
     io.to(socketId).emit("cahError", { message: `Debes elegir exactamente ${requiredPick} carta(s) de tu mano` })
     return
   }
 
+  const usesBlank = uniqueIds.includes(BLANK_CARD_ID)
+  const cleanBlank = usesBlank ? sanitizeBlankText(blankText) : ""
+  if (usesBlank && !cleanBlank) {
+    io.to(socketId).emit("cahError", { message: "Escribe algo en la carta en blanco antes de jugarla" })
+    return
+  }
+
   state.submissions[socketId] = uniqueIds
+  if (!state.blankTexts) state.blankTexts = {}
+  if (usesBlank) state.blankTexts[socketId] = cleanBlank
+  // La carta en blanco no está en la mano: no hay nada que quitar por ella.
   state.hands[socketId] = hand.filter(id => !uniqueIds.includes(id))
 
   const totalNeeded = nonCzarCount(room, state)
@@ -261,7 +319,7 @@ function revealSubmissions(io, room) {
     state.submissionOwners[submissionId] = ownerId
     return {
       submissionId,
-      cards: state.submissions[ownerId].map(id => whiteCardsById.get(id)).filter(Boolean)
+      cards: resolveSubmittedCards(state, ownerId)
     }
   })
 
@@ -291,11 +349,13 @@ function handleCzarPick(io, room, socketId, submissionId) {
   if (state.currentBlackCard) {
     state.blackDiscard.push(state.currentBlackCard.id)
   }
+  // Las cartas del resultado se resuelven antes de vaciar nada (la carta en
+  // blanco necesita state.blankTexts del ganador).
+  const winningCards = resolveSubmittedCards(state, winnerId)
   Object.values(state.submissions).forEach(cardIds => {
-    state.whiteDiscard.push(...cardIds)
+    state.whiteDiscard.push(...deckCardIds(cardIds))
   })
 
-  const winningCards = (state.submissions[winnerId] || []).map(id => whiteCardsById.get(id)).filter(Boolean)
   const reachedGoal = state.scores[winnerId] >= state.settings.pointsToWin
   state.phase = "result"
 
@@ -420,6 +480,13 @@ function onPlayerDisconnect(io, room, socketId, reason) {
   const state = room.cah
   if (!state || !state.phase) return
 
+  // Quien se va (no expulsado) queda marcado: sale en el marcador final con
+  // "(se fue)", pero no como jugador. Si vuelve, entra de cero.
+  if (reason !== "kicked") {
+    if (!state.leftIds) state.leftIds = {}
+    state.leftIds[socketId] = true
+  }
+
   // Al expulsado sí se le borra del marcador: se le ha echado, y dejarlo
   // listado con sus puntos es justo lo que no se espera al pulsar el botón.
   // A quien solo pierde la conexión se le conserva (ver más abajo), que es
@@ -429,8 +496,9 @@ function onPlayerDisconnect(io, room, socketId, reason) {
     delete state.playerNames[socketId]
   }
 
-  // Sin Czar + al menos 1 competidor no hay partida posible
-  if (room.users.length < 2) {
+  // Por debajo del mínimo del juego (3: un Czar y dos que compitan) la partida
+  // se termina. Antes el corte estaba en 2 y se podía seguir jugando a dos.
+  if (room.users.length < MIN_PLAYERS) {
     room.gameState = "ended"
     endGame(io, room, "insufficientPlayers")
     return
@@ -439,6 +507,7 @@ function onPlayerDisconnect(io, room, socketId, reason) {
   const wasCzar = socketId === state.czarId
   delete state.hands[socketId]
   delete state.submissions[socketId]
+  if (state.blankTexts) delete state.blankTexts[socketId]
   delete state.discards[socketId]
   // Si solo se ha desconectado, playerNames y scores se conservan: el marcador
   // final debe seguir mostrando su nombre. Al expulsado ya se le borraron arriba.
@@ -460,7 +529,7 @@ function onPlayerDisconnect(io, room, socketId, reason) {
   if (wasCzar && (state.phase === "submitting" || state.phase === "revealing")) {
     // Se anula la ronda en curso (sin puntos) y se reparte una nueva con el siguiente Czar
     if (state.currentBlackCard) state.blackDiscard.push(state.currentBlackCard.id)
-    Object.values(state.submissions).forEach(cardIds => state.whiteDiscard.push(...cardIds))
+    Object.values(state.submissions).forEach(cardIds => state.whiteDiscard.push(...deckCardIds(cardIds)))
     // Neutro a propósito: esta ruta la disparan tanto una desconexión que agotó
     // su gracia como una expulsión del anfitrión, y "se desconectó" sería falso
     // en el segundo caso.
@@ -498,6 +567,7 @@ function rebindPlayer(room, oldId, newId) {
   renameKey(state.scores, oldId, newId);
   renameKey(state.playerNames, oldId, newId);
   renameKey(state.submissions, oldId, newId);
+  if (state.blankTexts) renameKey(state.blankTexts, oldId, newId);
   renameKey(state.discards, oldId, newId);
 
   if (state.czarId === oldId) state.czarId = newId
@@ -554,7 +624,7 @@ function getResyncPayload(room, socketId) {
   if (state.phase === "revealing") {
     payload.revealSubmissions = Object.entries(state.submissionOwners).map(([submissionId, ownerId]) => ({
       submissionId,
-      cards: (state.submissions[ownerId] || []).map(id => whiteCardsById.get(id)).filter(Boolean)
+      cards: resolveSubmittedCards(state, ownerId)
     }))
   }
 

@@ -4,7 +4,7 @@ function registerSocketHandlers(io, socket, getRoom) {
   socket.on("cahSubmitCards", (data) => {
     const room = getRoom()
     if (!room || room.game !== "cah" || room.gameState !== "playing") return
-    roundEngine.handleSubmitCards(io, room, socket.id, data && data.cardIds)
+    roundEngine.handleSubmitCards(io, room, socket.id, data && data.cardIds, data && data.blankText)
   })
 
   socket.on("cahDiscardCards", (data) => {

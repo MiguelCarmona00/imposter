@@ -1,6 +1,9 @@
 import { Table, TopBar, ExitButton, CodePill, Spade } from '../../ui'
+import { getGameConfig } from '../../gameConfig'
 
-export default function ImpostorGameEnd({ roomCode, isHost, hostName, onRestart, onBackToRoom, onLeave }) {
+export default function ImpostorGameEnd({ roomCode, playerCount, isHost, hostName, onRestart, onBackToRoom, onLeave }) {
+    const minPlayers = getGameConfig("impostor")?.minPlayers ?? 1
+    const missing = Math.max(0, minPlayers - (playerCount ?? minPlayers))
     return (
         <Table>
             <TopBar left={<ExitButton onClick={onLeave} label="Salir al menú" />} center={<CodePill code={roomCode} />} />
@@ -15,7 +18,12 @@ export default function ImpostorGameEnd({ roomCode, isHost, hostName, onRestart,
             <div className="stack-sm" style={{ gap: 10 }}>
                 {isHost ? (
                     <>
-                        <button type="button" className="btn btn--primary" onClick={onRestart}>Otra partida</button>
+                        <button type="button" className="btn btn--primary" onClick={onRestart} disabled={missing > 0}>Otra partida</button>
+                        {missing > 0 && (
+                            <p className="muted small" style={{ textAlign: "center" }}>
+                                Faltan {missing} jugador{missing > 1 ? "es" : ""} para otra partida (mínimo {minPlayers}). Vuelve a la sala para esperar a que entren más.
+                            </p>
+                        )}
                         <button type="button" className="btn" onClick={onBackToRoom}>Volver a la sala</button>
                     </>
                 ) : (

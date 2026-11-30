@@ -8,7 +8,8 @@ export default function CAHScoreboard({ scores, myId, pointsToWin, onKick, onTra
     const [openMenu, setOpenMenu] = useState(null)
     if (!scores || scores.length === 0) return null
 
-    const sorted = [...scores].sort((a, b) => b.score - a.score)
+    // Entre rondas solo cuentan los que siguen en la partida
+    const sorted = scores.filter(s => !s.left).sort((a, b) => b.score - a.score)
     const top = sorted[0]?.score ?? 0
     const goal = Math.max(pointsToWin || top || 1, 1)
 
