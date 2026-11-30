@@ -1,6 +1,51 @@
-# Juego del Impostor 🎭
+# Lounge 🃏
 
-Juego multijugador en tiempo real donde los jugadores deben descubrir quién es el impostor.
+Sala de minijuegos multijugador en tiempo real para jugar con amigos desde el móvil o el ordenador:
+
+- **El Impostor** 🎭 — todos reciben una palabra menos el impostor, que tiene que disimular.
+- **7-PK2** 🃏 — completa la frase de la carta negra con la carta blanca más graciosa (o más incómoda).
+
+---
+
+## ⚖️ Créditos y licencia · Credits & license
+
+### Español
+
+**7-PK2** se basa en el juego de cartas **[Cards Against Humanity](https://www.cardsagainsthumanity.com/)**,
+publicado por **Cards Against Humanity LLC** bajo la licencia
+**[Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es)**.
+
+- Las cartas son una **traducción y adaptación al español** de los textos originales y se publican con
+  **esa misma licencia (CC BY-NC-SA 4.0)**: reconocimiento, sin uso comercial y compartir igual.
+- Los textos originales se obtuvieron de **[JSON Against Humanity](https://github.com/crhallberg/json-against-humanity)**,
+  recopilación de **Chris Hallberg** (**CC BY-NC-SA 4.0**).
+- **Lounge y 7-PK2 no están afiliados, patrocinados ni respaldados por Cards Against Humanity LLC**, dueña de la
+  marca «Cards Against Humanity». Ese nombre se menciona aquí solo para indicar de dónde proceden las cartas.
+- **El Impostor:** juego y lista de palabras **propios de Lounge**.
+- **Lounge** es un proyecto personal, **gratuito y sin ánimo de lucro**, para jugar con amigos. Logotipo del as de
+  picas: **creación propia**. Tipografía **Archivo** (licencia **SIL Open Font**).
+
+Detalle de la licencia de las cartas: **[`server/data/cah/LICENSE.md`](server/data/cah/LICENSE.md)**.
+
+### English
+
+**7-PK2** is based on the card game **[Cards Against Humanity](https://www.cardsagainsthumanity.com/)**,
+published by **Cards Against Humanity LLC** under the
+**[Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en)** license.
+
+- The cards are a **Spanish translation and adaptation** of the original texts and are released under
+  **the same license (CC BY-NC-SA 4.0)**: attribution, non-commercial and share-alike.
+- Original texts obtained from **[JSON Against Humanity](https://github.com/crhallberg/json-against-humanity)**,
+  a compilation by **Chris Hallberg** (**CC BY-NC-SA 4.0**).
+- **Lounge and 7-PK2 are not affiliated with, sponsored or endorsed by Cards Against Humanity LLC**, owner of the
+  "Cards Against Humanity" trademark. The name is mentioned here only to credit the origin of the cards.
+- **The Impostor:** game and word list **original to Lounge**.
+- **Lounge** is a personal, **free and non-profit** project made to play with friends. Ace of spades logo:
+  **original work**. **Archivo** typeface (**SIL Open Font** license).
+
+Card license details: **[`server/data/cah/LICENSE.md`](server/data/cah/LICENSE.md)**.
+
+---
 
 ## 🚀 Inicio Rápido
 
@@ -143,4 +188,7 @@ Para producción, recuerda:
 
 ## 📄 Licencia
 
-Proyecto educativo - Uso libre
+Proyecto personal, gratuito y sin ánimo de lucro. **Las cartas de 7-PK2 no son de uso libre:** se publican bajo
+**CC BY-NC-SA 4.0** (sin uso comercial y compartiendo con la misma licencia). Ver la sección
+**Créditos y licencia** al principio de este documento y
+[`server/data/cah/LICENSE.md`](server/data/cah/LICENSE.md).

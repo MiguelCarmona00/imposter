@@ -1,4 +1,7 @@
-# Datos de Cartas Contra la Humanidad (CAH)
+# Datos de 7-PK2 (basado en Cards Against Humanity)
+
+> Licencia y créditos de estas cartas: ver [`LICENSE.md`](LICENSE.md).
+> En el código el juego sigue llamándose `cah`; el nombre visible es **7-PK2**.
 
 ## Estructura
 

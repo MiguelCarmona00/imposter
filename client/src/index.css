@@ -766,6 +766,43 @@ button.white-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow
 .invite-banner strong { color: var(--brass); }
 @media (min-width: 760px) { .invite-btn__text { display: inline; } .invite-btn { padding: 0 12px; } }
 
+/* --- Créditos ---------------------------------------------------------------- */
+
+.credits-games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 6px; }
+.credits-card--sub { background: rgba(255, 255, 255, 0.03); border-color: var(--line-soft); padding: 16px 18px 18px; }
+.credits-card--sub .credits-card__title { font-size: 19px; }
+.credits-card--sub .credits-card__icon { width: 40px; height: 40px; flex-basis: 40px; }
+.credits-card {
+  display: flex; flex-direction: column; gap: 12px;
+  background: rgba(11, 11, 11, 0.85);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px 20px 22px;
+}
+.credits-card--main { border-color: var(--rail-line); }
+.credits-card__head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.credits-card__icon { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; border: 1px solid var(--rail-line); display: flex; align-items: center; justify-content: center; color: var(--brass); }
+.credits-card__spade { width: 20px; height: 25px; object-fit: contain; }
+.credits-card__tag { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brass); }
+.credits-card__title { font-size: 21px; font-weight: 800; }
+.credits-card p { font-size: 16px; line-height: 1.6; color: var(--text-soft); }
+.credits-card strong { color: var(--text); font-weight: 700; }
+.credits-card a { color: var(--brass); text-decoration: underline; text-underline-offset: 2px; }
+.credits-card a strong { color: inherit; }
+.credits-card a:hover { color: #DCB45E; }
+@media (min-width: 900px) {
+  .credits-card--main { padding: 26px 28px 28px; }
+  .credits-games { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+}
+.credits-card--main { animation: fade-in 0.25s ease-out both; }
+.credits__notice { border-left: 2px solid var(--rail-line); padding-left: 10px; }
+.credits-link {
+  align-self: center; margin-top: auto;
+  background: transparent; border: none; padding: 10px 14px; border-radius: 999px;
+  color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px;
+}
+.credits-link:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

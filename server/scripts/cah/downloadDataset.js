@@ -1,4 +1,5 @@
-// Descarga (una sola vez) el dataset compacto oficial de JSON Against Humanity
+// Descarga (una sola vez) el dataset compacto de JSON Against Humanity, recopilación
+// de Chris Hallberg (NO es un proyecto oficial de Cards Against Humanity LLC)
 // (https://github.com/crhallberg/json-against-humanity) y lo guarda tal cual en
 // data/cah/source/raw-official.json. No requiere clave de API de Claude ni tiene
 // coste: es solo un fetch a un archivo JSON público.

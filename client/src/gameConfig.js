@@ -12,7 +12,9 @@ const games = [
     },
     {
         id: 'cah',
-        name: 'Cartas Contra la Humanidad',
+        // Basado en Cards Against Humanity (ver Créditos). Nombre propio porque
+        // el original es marca registrada.
+        name: '7-PK2',
         description: 'Completa la frase con la carta más graciosa (o más incómoda)',
         icon: '🃏',
         minPlayers: 3,

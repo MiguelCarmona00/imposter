@@ -2,6 +2,7 @@
 // para revisar el diseño en distintos tamaños. Se abre con ?preview=<pantalla>.
 // main.jsx solo lo carga con import.meta.env.DEV, así que no llega a producción.
 import UserNameInput from './UserNameInput'
+import Credits from './Credits'
 import GameSelector from './GameSelector'
 import RoomSelection from './RoomSelection'
 import Room from './Room'
@@ -41,7 +42,8 @@ const cahProps = { roomCode: "K7QF", roomName: "Viernes en casa de Ana", isHost:
 
 const screens = {
     name: () => <UserNameInput onNameSubmit={noop} />,
-    games: () => <GameSelector userName="Miguel" onGameSelect={noop} onBack={noop} />,
+    games: () => <GameSelector userName="Miguel" onGameSelect={noop} onBack={noop} onCredits={noop} />,
+    credits: () => <Credits onBack={noop} />,
     invited: () => <UserNameInput invite={{ code: "K7QF", name: "Viernes en casa de Ana", game: "cah" }} onNameSubmit={noop} />,
     join: () => <RoomSelection gameId="cah" onCreateRoom={noop} onJoinRoom={noop} onBack={noop} />,
     "room-host": () => <Room roomName="Viernes en casa de Ana" roomCode="K7QF" users={users.slice(0, 4)} mySocketId="me" isHost hostId="me" selectedGame="cah" onLeaveRoom={noop} onStartGame={noop} onKickPlayer={noop} />,

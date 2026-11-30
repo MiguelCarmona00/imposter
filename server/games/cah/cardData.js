@@ -1,4 +1,5 @@
-// Dataset en español de Cartas Contra la Humanidad.
+// Dataset en español de 7-PK2 (basado en Cards Against Humanity; licencia en
+// server/data/cah/LICENSE.md).
 //
 // Hoy contiene un mazo semilla escrito a mano (packId "seed") para que el juego
 // sea jugable de inmediato. El pipeline real (server/scripts/cah/) descarga el

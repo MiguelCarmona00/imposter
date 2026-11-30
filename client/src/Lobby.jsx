@@ -7,6 +7,7 @@ import GameSelector from './GameSelector'
 import RoomSelection from './RoomSelection'
 import Room from './Room'
 import ConnectionLostScreen from './ConnectionLostScreen'
+import Credits from './Credits'
 import Countdown from './Countdown'
 import WaitingForSettings from './WaitingForSettings'
 import { WaitingScreen } from './ui'
@@ -88,7 +89,7 @@ export default function Lobby() {
     const [starterName, setStarterName] = useState("")
     const [maxImpostors, setMaxImpostors] = useState(1)
 
-    // Estado de juego - Cartas Contra la Humanidad (un único objeto: CAH tiene mucho
+    // Estado de juego - 7-PK2 (CAH) (un único objeto: CAH tiene mucho
     // más estado por ronda que el Impostor, así que agruparlo evita sumar 15 useState sueltos)
     const [cahState, setCahState] = useState(null)
 
@@ -523,7 +524,7 @@ export default function Lobby() {
             setCurrentView("in-room")
         })
 
-        // --- Eventos propios de Cartas Contra la Humanidad ---
+        // --- Eventos propios de 7-PK2 (CAH) ---
 
         socket.on("cahRoundStart", (data) => {
             setCahState(prev => ({
@@ -686,6 +687,10 @@ export default function Lobby() {
         setCurrentView("name-input")
     }
 
+    const handleShowCredits = () => {
+        setCurrentView("credits")
+    }
+
     const handleLeaveRoom = () => {
         socket.emit("leaveRoom")
     }
@@ -711,7 +716,7 @@ export default function Lobby() {
         socket.emit("backToRoom")
     }
 
-    // Handlers - Cartas Contra la Humanidad
+    // Handlers - 7-PK2 (CAH)
     const handleSubmitCahCards = (cardIds) => {
         setCahState(prev => ({ ...(prev || {}), hasSubmitted: true }))
         socket.emit("cahSubmitCards", { cardIds })
@@ -768,7 +773,11 @@ export default function Lobby() {
         }
 
         if (currentView === "game-selection") {
-            return <GameSelector userName={myName} onGameSelect={handleGameSelect} onBack={handleBackToName} />
+            return <GameSelector userName={myName} onGameSelect={handleGameSelect} onBack={handleBackToName} onCredits={handleShowCredits} />
+        }
+
+        if (currentView === "credits") {
+            return <Credits onBack={() => setCurrentView("game-selection")} />
         }
 
         if (currentView === "room-selection") {

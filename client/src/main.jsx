@@ -1,6 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { inject } from '@vercel/analytics'
+
+// Estadísticas de visitas de Vercel (sin cookies). Solo en la web publicada:
+// sirven para vigilar el criterio legal de visitas mensuales (ver Créditos).
+if (import.meta.env.PROD) inject()
 
 const root = createRoot(document.getElementById('root'))
 const preview = new URLSearchParams(window.location.search).get('preview')
