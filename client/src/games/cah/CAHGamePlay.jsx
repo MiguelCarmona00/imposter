@@ -26,6 +26,8 @@ export default function CAHGamePlay({
     const needed = totalNeeded ?? 0
     const playedSet = new Set(submittedIds || [])
     const pick = blackCard?.pick || 1
+    // Quien se ha ido sigue en el marcador final, pero no se muestra como jugador
+    const seated = (scores || []).filter(s => !s.left)
 
     const seatStatus = (s) => {
         const judge = czarId ? s.userId === czarId : s.name === czarName
@@ -62,9 +64,9 @@ export default function CAHGamePlay({
                 right={<span className="topbar-note">Ronda {round}</span>}
             />
 
-            {scores && scores.length > 0 && (
+            {seated.length > 0 && (
                 <div className="seats" aria-label="Jugadores">
-                    {scores.map(s => {
+                    {seated.map(s => {
                         const st = seatStatus(s)
                         const me = s.userId === myId
                         const cls = `seat ${st.judge ? "seat--judge" : ""} ${me ? "seat--me" : ""} ${st.played ? "seat--played" : ""}`
@@ -180,10 +182,10 @@ export default function CAHGamePlay({
             {kickTarget && (
                 <Sheet title={kickTarget.name} onClose={() => setKickTarget(null)}>
                     <p className="sheet__text">
-                        Si lo expulsas puede volver con el código y entrará en la siguiente ronda.
-                        Si lo vetas, no podrá volver a esta sala.
+                        Si lo haces anfitrión, dejarás de serlo tú. Si lo expulsas puede volver con el
+                        código y entrará en la siguiente ronda; si lo vetas, no podrá volver a esta sala.
                     </p>
-                    {phase === "result" && onTransferHost && (
+                    {onTransferHost && (
                         <button type="button" className="btn btn--brass-outline" onClick={() => { onTransferHost(kickTarget.userId); setKickTarget(null) }}>
                             <CrownIcon /> Hacer anfitrión
                         </button>

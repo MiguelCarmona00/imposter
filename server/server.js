@@ -508,11 +508,11 @@ io.on("connection", (socket) => {
     }
   })
 
-  // Pasar el papel de anfitrión a otro jugador (solo el anfitrión). Se limita a
-  // los momentos sin nada a medias: la sala de espera y, en CAH, la pantalla de
-  // resultado entre rondas. En ajustes, cuenta atrás o a mitad de ronda el
-  // anfitrión tiene acciones pendientes (configurar, pasar ronda) que se
-  // quedarían colgadas en manos de alguien que no las esperaba.
+  // Pasar el papel de anfitrión a otro jugador (solo el anfitrión). Se permite
+  // en la sala de espera y durante la partida: en una ronda el anfitrión no
+  // tiene nada pendiente (elige el juez) y el nuevo verá "Siguiente ronda" al
+  // llegar el resultado. Se bloquea en ajustes y cuenta atrás: el anfitrión es
+  // quien está configurando y el nuevo se quedaría en la pantalla de espera.
   socket.on("transferHost", (data) => {
     const user = connectedUsers.find(u => u.id === socket.id)
     if (!user || !user.roomCode) return
@@ -524,10 +524,8 @@ io.on("connection", (socket) => {
     if (!targetId || targetId === socket.id) return
     if (!room.users.some(u => u.id === targetId)) return
 
-    const betweenRounds = room.gameState === "playing" &&
-      room.game === "cah" && room.cah && room.cah.phase === "result"
-    if (room.gameState !== "waiting" && !betweenRounds) {
-      socket.emit("gameSettingsError", "Solo se puede pasar el anfitrión en la sala de espera o entre rondas")
+    if (room.gameState !== "waiting" && room.gameState !== "playing") {
+      socket.emit("gameSettingsError", "Solo se puede pasar el anfitrión en la sala de espera o durante la partida")
       return
     }
 
@@ -617,9 +615,15 @@ io.on("connection", (socket) => {
       const roomCode = user.roomCode
       const room = rooms[roomCode]
 
-      // Verificar que es el anfitrión
-      if (room && room.host === socket.id) {
-        // Reiniciando juego
+      // Solo el anfitrión, solo con la partida terminada, y con el mínimo de
+      // jugadores del juego (antes "Otra partida" no lo comprobaba y se podía
+      // jugar a dos tras terminar la partida por falta de jugadores).
+      if (room && room.host === socket.id && room.gameState === "ended") {
+        const minPlayers = games[room.game].MIN_PLAYERS || 1
+        if (room.users.length < minPlayers) {
+          socket.emit("gameSettingsError", `Se necesitan al menos ${minPlayers} jugadores para empezar`)
+          return
+        }
         startCountdownThenPlay(io, room)
       }
     }

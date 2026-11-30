@@ -766,6 +766,40 @@ button.white-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow
 .invite-banner strong { color: var(--brass); }
 @media (min-width: 760px) { .invite-btn__text { display: inline; } .invite-btn { padding: 0 12px; } }
 
+/* --- Carta en blanco ------------------------------------------------------- */
+
+.white-card.blank-card {
+  flex-direction: column; align-items: stretch; gap: 8px;
+  background: #F4EEDD;
+  border: 2px dashed #B8AE95;
+  padding: 10px 12px;
+}
+.white-card.blank-card.is-selected { border: 3px solid var(--brass); padding: 9px 11px; }
+.white-card.blank-card.is-locked { opacity: 0.5; }
+.blank-card__toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-height: 36px; padding: 0;
+  background: transparent; border: none; text-align: left;
+  color: var(--card-ink); font: inherit; font-weight: 700;
+}
+.blank-card__toggle:disabled { cursor: not-allowed; }
+.blank-card__label { font-size: 14px; color: #6B6455; font-style: italic; }
+.blank-card.is-selected .blank-card__label { color: #8A6A27; font-style: normal; }
+.blank-card__input {
+  width: 100%; resize: none; min-height: 72px;
+  background: #FFFDF6; color: var(--card-ink);
+  border: 1px solid #CFC5AC; border-radius: 8px;
+  padding: 8px 10px; font: 700 16px/1.3 Archivo, sans-serif;
+}
+.blank-card__input:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px rgba(209, 167, 78, 0.2); }
+.blank-card__count { align-self: flex-end; font-size: 11px; color: #6B6455; }
+/* En el abanico la carta en blanco ocupa el sitio de la carta central */
+.carousel__center.blank-card { justify-content: flex-start; padding: 14px; }
+
+.blank-tag { color: #8A6A27; font-weight: 800; }
+.blank-tag--block { display: block; font-size: 12px; letter-spacing: 0.04em; margin-bottom: 4px; }
+.combo__white--blank { border-style: dashed; }
+
 /* --- Créditos ---------------------------------------------------------------- */
 
 .credits-games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 6px; }

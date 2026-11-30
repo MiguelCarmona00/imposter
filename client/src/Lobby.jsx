@@ -717,9 +717,10 @@ export default function Lobby() {
     }
 
     // Handlers - 7-PK2 (CAH)
-    const handleSubmitCahCards = (cardIds) => {
+    // blankText solo va cuando entre las cartas está la carta en blanco
+    const handleSubmitCahCards = (cardIds, blankText) => {
         setCahState(prev => ({ ...(prev || {}), hasSubmitted: true }))
-        socket.emit("cahSubmitCards", { cardIds })
+        socket.emit("cahSubmitCards", { cardIds, blankText })
     }
 
     const handleDiscardCahCards = (cardIds) => {
@@ -915,6 +916,7 @@ export default function Lobby() {
                 return (
                     <ImpostorGameEnd
                         roomCode={roomCode}
+                        playerCount={roomUsers.length}
                         isHost={isHost}
                         hostName={hostName}
                         onRestart={handleRestartGame}
@@ -928,6 +930,7 @@ export default function Lobby() {
                     <CAHGameEnd
                         cahState={cahState}
                         roomCode={roomCode}
+                        playerCount={roomUsers.length}
                         isHost={isHost}
                         hostName={hostName}
                         myId={mySocketId}

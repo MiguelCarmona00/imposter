@@ -25,7 +25,15 @@ export default function CAHSubmissionsReveal({ submissions, isCzar, czarName, on
             <div className="hand-list hand-list--grid reveal-list">
                 {submissions.map(sub => {
                     const selected = picked === sub.submissionId
-                    const content = sub.cards.map(c => c.text).join("  ·  ")
+                    // Varias cartas (rondas de "elige 2") separadas por un punto; la
+                    // carta en blanco se marca para que se sepa que es texto libre.
+                    const content = sub.cards.map((c, i) => (
+                        <span key={i}>
+                            {i > 0 && "  ·  "}
+                            {c.blank && <span className="blank-tag">✎ </span>}
+                            {c.text}
+                        </span>
+                    ))
                     if (!isCzar) {
                         return (
                             <div key={sub.submissionId} className="white-card white-card--static">
