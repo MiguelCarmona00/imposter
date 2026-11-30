@@ -1,4 +1,4 @@
-# Descartar cartas en Cartas Contra la Humanidad
+# Descartar cartas en 7-PK2 (antes «Cartas Contra la Humanidad»)
 
 ## Explicación superficial
 

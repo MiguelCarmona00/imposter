@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Table, TopBar, CodePill, Stepper, BackButton } from '../../ui'
+import { getGameConfig } from '../../gameConfig'
 
 export default function CAHGameSettings({ roomCode, playerCount, minPointsToWin = 3, maxPointsToWin = 15, suggestedPointsToWin = 7, error, onSubmit, onCancel }) {
     const [pointsToWin, setPointsToWin] = useState(suggestedPointsToWin || minPointsToWin)
@@ -9,7 +10,7 @@ export default function CAHGameSettings({ roomCode, playerCount, minPointsToWin 
             <TopBar left={<BackButton onClick={onCancel} label="Volver a la sala" />} center={<CodePill code={roomCode} />} />
 
             <div className="center stack" style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <span className="eyebrow">Cartas Contra la Humanidad</span>
+                <span className="eyebrow">{getGameConfig("cah")?.name}</span>
                 <h1 className="title">Prepara la partida</h1>
                 {playerCount ? <p className="muted" style={{ fontSize: 14 }}>{playerCount} jugadores en la mesa</p> : null}
             </div>

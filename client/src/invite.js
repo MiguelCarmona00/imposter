@@ -3,11 +3,18 @@
 
 const CODE_RE = /^[A-Z0-9]{4}$/
 
+// Nombre del juego en el enlace. El id interno de 7-PK2 sigue siendo "cah"
+// (carpetas, eventos, datos), pero en lo que ve el usuario se usa "7pk2" para
+// no nombrar el juego original. Se siguen aceptando los enlaces antiguos con "cah".
+const PUBLIC_GAME = { cah: "7pk2" }
+const toPublicGame = (id) => PUBLIC_GAME[id] || id
+const toInternalGame = (slug) => Object.keys(PUBLIC_GAME).find(id => PUBLIC_GAME[id] === slug) || slug
+
 export function buildInviteUrl({ code, name, game }) {
     const url = new URL(window.location.origin + window.location.pathname)
     url.searchParams.set("sala", code)
     url.searchParams.set("nombre", name)
-    url.searchParams.set("juego", game)
+    url.searchParams.set("juego", toPublicGame(game))
     return url.toString()
 }
 
@@ -17,7 +24,7 @@ export function readInviteFromUrl() {
     const params = new URLSearchParams(window.location.search)
     const code = (params.get("sala") || "").trim().toUpperCase()
     const name = (params.get("nombre") || "").trim()
-    const game = (params.get("juego") || "").trim()
+    const game = toInternalGame((params.get("juego") || "").trim().toLowerCase())
     if (!params.has("sala")) return null
 
     params.delete("sala")

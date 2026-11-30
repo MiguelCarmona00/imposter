@@ -1,4 +1,8 @@
-# Cartas Contra la Humanidad — el nuevo minijuego
+# 7-PK2 (antes «Cartas Contra la Humanidad») — el minijuego
+
+> Desde 2026-11-30 el juego se llama **7-PK2**: el nombre original es marca registrada de
+> Cards Against Humanity LLC. Créditos y licencia en `server/data/cah/LICENSE.md` y en la
+> pantalla «Créditos y licencias» de la app. El resto de este documento conserva el nombre antiguo.
 
 Segundo minijuego de la plataforma, junto a "El Impostor". Es la versión
 multijugador clásica de Cartas Contra la Humanidad: una carta negra plantea

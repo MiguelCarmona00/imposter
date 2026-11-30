@@ -1,7 +1,7 @@
 import games from './gameConfig'
 import { Table, TopBar, BackButton, GameIcon } from './ui'
 
-export default function GameSelector({ userName, onGameSelect, onBack }) {
+export default function GameSelector({ userName, onGameSelect, onBack, onCredits }) {
     return (
         <Table variant="wide">
             <TopBar left={<BackButton onClick={onBack} label="Cambiar nombre" />} />
@@ -28,6 +28,12 @@ export default function GameSelector({ userName, onGameSelect, onBack }) {
                 ))}
             </div>
             </div>
+
+            {onCredits && (
+                <button type="button" className="credits-link" onClick={onCredits}>
+                    Créditos y licencias
+                </button>
+            )}
         </Table>
     )
 }
