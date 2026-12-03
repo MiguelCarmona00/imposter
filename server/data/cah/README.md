@@ -31,7 +31,7 @@ node scripts/cah/downloadDataset.js   # descarga raw-official.json (público, si
 node scripts/cah/listPacks.js         # lista los 71 packs oficiales con nº de cartas
 # -> edita scripts/cah/selectedPacks.json con los packs que quieras incluir
 node scripts/cah/buildSourceDeck.js   # filtra a source/black.en.json + white.en.json
-node scripts/cah/translateBatch.js    # traduce por lotes con la API de Claude (tiene coste, requiere ANTHROPIC_API_KEY)
+# -> la traducción al español se hace dentro de una sesión de Claude Code (ver abajo)
 ```
 
 **Packs elegidos actualmente** (`scripts/cah/selectedPacks.json`): CAH Base Set + First
@@ -43,23 +43,17 @@ dejar solo el Base Set (1.549 cartas) y volver a correr `buildSourceDeck.js`.
 
 ## Cómo se tradujo el mazo actual (2026-07-06/07)
 
-El mazo en `es/` **no** se generó ejecutando `translateBatch.js` contra la API de
-Anthropic — se evitó deliberadamente para no incurrir en coste de API. En su lugar, las
-1.796 cartas de `source/black.en.json` / `source/white.en.json` se tradujeron a mano
-dentro de una sesión de Claude Code, repartiendo el trabajo en 15 lotes (5 de negras,
-10 de blancas) procesados por subagentes en paralelo, cada uno siguiendo las mismas
-reglas de traducción/adaptación que el `SYSTEM_PROMPT` de `translateBatch.js`. El
-resultado se fusionó y se validó contra el dataset fuente (mismos ids, mismo `pick`,
+Las 1.796 cartas de `source/black.en.json` / `source/white.en.json` se tradujeron
+dentro de una sesión de Claude Code (sin APIs de pago), repartiendo el trabajo en 15
+lotes (5 de negras, 10 de blancas) procesados por subagentes en paralelo, todos con las
+mismas reglas de adaptación (mantener el tono, adaptar juegos de palabras y referencias
+culturales en vez de traducir literalmente). El resultado se fusionó y se validó contra el dataset fuente (mismos ids, mismo `pick`,
 mismo número de huecos `_____`) antes de escribirlo aquí. 49 cartas negras y 225 blancas
 quedaron marcadas `needsReview: true` — ver más abajo.
 
-Si en el futuro se amplían los packs seleccionados (`scripts/cah/selectedPacks.json`) y
-se quiere traducir el nuevo subconjunto, `translateBatch.js` sigue siendo válido para
-ese trabajo incremental (tiene coste real de API) — respeta cualquier carta que ya tenga
-`reviewedBy` y no la vuelve a traducir ni a pisar. Las cartas actuales no tienen
-`reviewedBy` todavía (solo `needsReview`), así que una ejecución de `translateBatch.js`
-sin especificar packs nuevos las volvería a traducir y sobrescribiría estas versiones —
-añadid `reviewedBy` a medida que el grupo las revise para protegerlas.
+Si en el futuro se amplían los packs seleccionados (`scripts/cah/selectedPacks.json`), el
+nuevo subconjunto se traduce de la misma forma, dentro de una sesión, sin tocar las cartas
+que ya existen en `es/`.
 
 ## Cartas duplicadas (2026-07-07)
 
@@ -80,6 +74,4 @@ juego. Buscar `duplicateOf` en `es/black.json` / `es/white.json` para ver la lis
 
 Cada carta traducida lleva `needsReview` (true cuando el modelo tuvo que adaptar un juego
 de palabras o referencia cultural sin equivalente directo) y `reviewReason` (motivo breve).
-Al revisar una carta a mano, añadidle un campo `"reviewedBy": "<nombre>"` — las
-re-ejecuciones de `translateBatch.js` respetan cualquier carta que ya tenga `reviewedBy`
-y no la vuelven a traducir ni a pisar.
+Al revisar una carta a mano, añadidle un campo `"reviewedBy": "<nombre>"`.
