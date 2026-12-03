@@ -88,13 +88,10 @@ empresa). El pipeline en `server/scripts/cah/`:
 downloadDataset.js  → descarga el dataset completo (público, gratis)
 listPacks.js        → cataloga los 71 packs oficiales
 buildSourceDeck.js  → filtra a los packs elegidos (selectedPacks.json)
-translateBatch.js   → traduce por lotes con la API de Claude (tiene coste)
 ```
 
-Los packs elegidos son el **Base Set + 1ª + 2ª Expansión** (1.796 cartas). En
-la práctica, `translateBatch.js` **no se ha ejecutado nunca** — para evitar
-el coste de API, la traducción de esas 1.796 cartas se hizo a mano dentro de
-sesiones de Claude Code, repartida en lotes procesados por subagentes,
+Los packs elegidos son el **Base Set + 1ª + 2ª Expansión** (1.796 cartas). La
+traducción se hizo dentro de sesiones de Claude Code, sin APIs de pago, repartida en lotes procesados por subagentes,
 siguiendo las mismas reglas de adaptación (mantener el tono, adaptar juegos
 de palabras y referencias culturales en vez de traducir literalmente). Cada
 carta lleva `needsReview`/`reviewReason`: alrededor de un 15% quedaron

@@ -85,7 +85,6 @@ function main() {
   console.log(`Cartas negras únicas: ${blackCards.length}`)
   console.log(`Total: ${whiteCards.length + blackCards.length} cartas`)
   console.log(`\nEscrito en:\n  ${OUT_WHITE_PATH}\n  ${OUT_BLACK_PATH}`)
-  console.log(`\nSiguiente paso (cuando quieras traducir): node translateBatch.js`)
 }
 
 main()
